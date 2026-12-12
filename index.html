@@ -1,0 +1,915 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VECTOR. WAY | Physics &amp; Mathematics Study Notes</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0B2545',
+                            light: '#133763',
+                            dark: '#07182E',
+                        },
+                        azure: {
+                            DEFAULT: '#0088CC',
+                            light: '#00A8E8',
+                            soft: '#E6F4FA',
+                        },
+                        amberbrand: {
+                            DEFAULT: '#F59E0B',
+                            hover: '#D97706',
+                            soft: '#FEF3C7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle geometric coordinate grid for hero background */
+        .hero-grid {
+            background-image: radial-gradient(#0088CC24 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Clean print layout when printing a study note */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #note-modal, #note-modal * {
+                visibility: visible;
+            }
+            #note-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-azure selection:text-white">
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo (Geometric V-Arrow SVG + VECTOR. WAY) -->
+                <a href="#home" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200/80 group-hover:border-azure/40 transition-all shadow-sm">
+                        <svg viewBox="0 0 100 100" class="w-8 h-8 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Left dark navy wing of V -->
+                            <polygon points="15,28 34,28 48,54 36,64" fill="#0B2545"/>
+                            <!-- Bottom apex shadow -->
+                            <polygon points="36,64 50,88 64,62 54,54" fill="#07182E"/>
+                            <!-- Right inner navy-blue facet -->
+                            <polygon points="50,88 76,42 66,42 54,64" fill="#006699"/>
+                            <!-- Main Bright Cyan Vector Arrow -->
+                            <path d="M32 60 L46 74 L74 44 L82 52 L85 26 L59 29 L67 37 L46 59 L38 51 Z" fill="#0088CC"/>
+                            <!-- Warm Amber/Gold Leading Directional Tip -->
+                            <polygon points="78,19 94,16 91,32 87,28 89,21 82,23" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-extrabold text-xl tracking-tight leading-none text-navy">
+                            VECTOR<span class="text-amberbrand">.</span> <span class="text-azure">WAY</span>
+                        </span>
+                        <span class="text-[10px] font-semibold tracking-widest uppercase text-slate-500 mt-1">
+                            Direction in Every Lesson
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-sm font-semibold text-navy hover:text-azure transition-colors">Home</a>
+                    <a href="#notes-library" onclick="quickFilter('physics')" class="text-sm font-medium text-slate-600 hover:text-azure transition-colors">Physics Notes</a>
+                    <a href="#notes-library" onclick="quickFilter('mathematics')" class="text-sm font-medium text-slate-600 hover:text-azure transition-colors">Mathematics Notes</a>
+                    <a href="#about" class="text-sm font-medium text-slate-600 hover:text-azure transition-colors">About</a>
+                </nav>
+
+                <!-- Desktop CTA Button -->
+                <div class="hidden md:flex items-center">
+                    <a href="#notes-library" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-semibold shadow-sm transition-all hover:-translate-y-0.5">
+                        <i data-lucide="book-open" class="w-4 h-4 text-amberbrand"></i>
+                        <span>Browse All Notes</span>
+                    </a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-navy hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-azure">
+                    <i data-lucide="menu" id="menu-icon-open" class="w-6 h-6"></i>
+                    <i data-lucide="x" id="menu-icon-close" class="w-6 h-6 hidden"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-2 shadow-lg">
+            <a href="#home" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold text-navy bg-slate-50">Home</a>
+            <a href="#notes-library" onclick="quickFilter('physics')" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50">Physics Notes</a>
+            <a href="#notes-library" onclick="quickFilter('mathematics')" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50">Mathematics Notes</a>
+            <a href="#about" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50">About VECTOR. WAY</a>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative overflow-hidden bg-white hero-grid border-b border-slate-200/80">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-azure/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 -left-24 w-80 h-80 bg-amberbrand/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Column: Copy & Subject CTAs -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-azure-soft border border-azure/20 text-navy text-xs sm:text-sm font-semibold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-amberbrand"></span>
+                        <span>Physics &amp; Mathematics Study Notes</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[54px] text-navy tracking-tight leading-[1.14]">
+                        Clear, Structured Notes in <span class="text-azure">Physics</span> &amp; <span class="relative inline-block">
+                            Mathematics.
+                            <svg class="absolute -bottom-2 left-0 w-full h-3 text-amberbrand" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none">
+                                <path d="M2 9C55 3 145 3 198 9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    </h1>
+
+                    <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        Welcome to <strong>VECTOR. WAY</strong> — your dedicated library for step-by-step derivations, crisp formula sheets, geometric intuition, and solved examples designed to make Physics and Maths effortless.
+                    </p>
+
+                    <!-- Dual Subject CTA Buttons -->
+                    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#notes-library" onclick="quickFilter('physics')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-navy hover:bg-navy-light text-white font-semibold text-base shadow-lg shadow-navy/15 transition-all hover:-translate-y-0.5">
+                            <i data-lucide="atom" class="w-5 h-5 text-amberbrand"></i>
+                            <span>Explore Physics Notes</span>
+                        </a>
+                        <a href="#notes-library" onclick="quickFilter('mathematics')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-azure hover:bg-azure-light text-white font-semibold text-base shadow-lg shadow-azure/25 transition-all hover:-translate-y-0.5">
+                            <i data-lucide="sigma" class="w-5 h-5"></i>
+                            <span>Explore Maths Notes</span>
+                        </a>
+                    </div>
+
+                    <!-- Focus Highlights -->
+                    <div class="mt-10 pt-8 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-display font-extrabold text-2xl sm:text-3xl text-navy">100%</div>
+                            <div class="text-xs sm:text-sm text-slate-500 font-medium">Physics &amp; Maths</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-2xl sm:text-3xl text-azure">Step-by-Step</div>
+                            <div class="text-xs sm:text-sm text-slate-500 font-medium">Derivations</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-2xl sm:text-3xl text-amberbrand">Print-Ready</div>
+                            <div class="text-xs sm:text-sm text-slate-500 font-medium">Formula Sheets</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Featured Formula & Derivation Card -->
+                <div class="lg:col-span-5">
+                    <div class="relative mx-auto max-w-md">
+                        <div class="bg-navy rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-700/60 relative overflow-hidden">
+                            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-azure/20 blur-xl"></div>
+                            
+                            <div class="flex items-center justify-between mb-6">
+                                <span class="px-3 py-1 rounded-lg bg-white/10 text-amberbrand text-xs font-bold tracking-wider uppercase">
+                                    Featured Note Preview
+                                </span>
+                                <span class="text-xs text-slate-300 font-medium">Physics • Electromagnetism</span>
+                            </div>
+
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2">
+                                Moving Coil Loudspeaker Principle
+                            </h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                How electrical audio signals interact with a radial magnetic field via Fleming's Left-Hand Rule to produce sound waves.
+                            </p>
+
+                            <!-- Formula Capsule -->
+                            <div class="bg-navy-dark/90 rounded-2xl p-4 border border-white/10 mb-6 font-mono text-xs sm:text-sm">
+                                <div class="flex items-center justify-between text-slate-400 mb-1.5 font-sans text-xs">
+                                    <span>Lorentz Force on Coil:</span>
+                                    <span class="text-amberbrand font-semibold">F = B · I · L · sin(θ)</span>
+                                </div>
+                                <div class="text-azure-light">
+                                    At θ = 90° (Radial Field) &rArr; F<sub>max</sub> = B·I·L
+                                </div>
+                            </div>
+
+                            <button onclick="openNoteModal('electromagnetism')" class="w-full py-3.5 px-4 rounded-xl bg-white text-navy hover:bg-slate-100 font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+                                <span>Open Full Study Note</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-azure"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SUBJECT FILTER, SEARCH & NOTES LIBRARY ==================== -->
+    <section id="notes-library" class="py-16 sm:py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Section Header -->
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="text-xs font-bold tracking-widest uppercase text-azure">Study Library</span>
+                <h2 class="mt-2 font-display font-extrabold text-2xl sm:text-4xl text-navy">
+                    Physics &amp; Mathematics Notes
+                </h2>
+                <p class="mt-3 text-slate-600 text-sm sm:text-base">
+                    Filter by subject or search any topic, law, or formula to open distraction-free study notes.
+                </p>
+            </div>
+
+            <!-- Interactive Filter Tabs + Real-Time Search Bar -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm mb-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                
+                <!-- Subject Filter Tabs -->
+                <div class="flex flex-wrap items-center gap-2" id="filter-tabs">
+                    <button data-filter="all" class="filter-btn active px-5 py-2.5 rounded-xl text-sm font-semibold bg-navy text-white shadow-sm transition-all">
+                        All Notes (6)
+                    </button>
+                    <button data-filter="physics" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200/70 transition-all flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amberbrand"></span>
+                        <span>Physics (3)</span>
+                    </button>
+                    <button data-filter="mathematics" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200/70 transition-all flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-azure"></span>
+                        <span>Mathematics (3)</span>
+                    </button>
+                </div>
+
+                <!-- Real-Time Search Input -->
+                <div class="relative w-full md:w-80">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="topic-search" 
+                        placeholder="Search laws, formulas, topics..." 
+                        class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-azure focus:bg-white transition-all"
+                    >
+                    <button id="clear-search" type="button" aria-label="Clear search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notes Grid (3 Physics + 3 Mathematics) -->
+            <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                
+                <!-- Physics Card 1 -->
+                <article data-subject="physics" data-keywords="electromagnetism moving coil loudspeaker fleming left hand rule magnetic field motor principle lorentz force" class="note-card group bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amberbrand/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amberbrand-soft text-amberbrand-hover text-xs font-bold">
+                                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                                <span>Physics</span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">6 Key Formulas</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy group-hover:text-azure transition-colors">
+                            Electromagnetism &amp; Moving Coil Loudspeakers
+                        </h3>
+                        <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                            Understand how current-carrying conductors behave in magnetic fields, Fleming's Left-Hand Rule, and the complete working of a moving coil loudspeaker.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Motor Principle</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Fleming's Rule</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">4 Core Concepts + Example</span>
+                        <button onclick="openNoteModal('electromagnetism')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy group-hover:bg-azure text-white text-xs font-bold transition-colors">
+                            <span>Read Note</span>
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Mathematics Card 1 -->
+                <article data-subject="mathematics" data-keywords="calculus integration power rule geometric intuition area under curves integrals anti-derivative" class="note-card group bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-azure/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-azure-soft text-azure text-xs font-bold">
+                                <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
+                                <span>Mathematics</span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">8 Standard Integrals</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy group-hover:text-azure transition-colors">
+                            Calculus: Integration &amp; Power Rule
+                        </h3>
+                        <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                            Build geometric intuition for integration as the area under a curve, master the Power Rule (∫xⁿ dx), and see why ∫x dx = x²/2 + C visually.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Area Under Curves</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Power Rule</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">5 Formulas + Worked Proof</span>
+                        <button onclick="openNoteModal('calculus')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy group-hover:bg-azure text-white text-xs font-bold transition-colors">
+                            <span>Read Note</span>
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Physics Card 2 -->
+                <article data-subject="physics" data-keywords="laws of motion vector resolution free body diagrams components of force equilibrium newton" class="note-card group bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amberbrand/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amberbrand-soft text-amberbrand-hover text-xs font-bold">
+                                <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                                <span>Physics</span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">5 Core Equations</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy group-hover:text-azure transition-colors">
+                            Laws of Motion &amp; Vector Resolution
+                        </h3>
+                        <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                            Resolve forces into orthogonal Fₓ and Fᵧ components, construct clean Free-Body Diagrams (FBDs), and solve inclined-plane equilibrium problems.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Free-Body Diagrams</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Force Components</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">4 Key Laws + Inclined Plane</span>
+                        <button onclick="openNoteModal('motion')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy group-hover:bg-azure text-white text-xs font-bold transition-colors">
+                            <span>Read Note</span>
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Mathematics Card 2 -->
+                <article data-subject="mathematics" data-keywords="coordinate geometry translation vectors 2d vector addition point shifts magnitude direction" class="note-card group bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-azure/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-azure-soft text-azure text-xs font-bold">
+                                <i data-lucide="move-up-right" class="w-3.5 h-3.5"></i>
+                                <span>Mathematics</span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">6 Vector Formulas</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy group-hover:text-azure transition-colors">
+                            Coordinate Geometry &amp; Translation Vectors
+                        </h3>
+                        <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                            Master 2D vector addition, coordinate point translations, magnitude calculations, and directional angles across the Cartesian plane.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">2D Vector Addition</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Magnitude &amp; Angle</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">6 Formulas + Point Shift</span>
+                        <button onclick="openNoteModal('vectors')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy group-hover:bg-azure text-white text-xs font-bold transition-colors">
+                            <span>Read Note</span>
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Physics Card 3 -->
+                <article data-subject="physics" data-keywords="optics reflection refraction lenses snell law mirror lens equations ray diagrams focal length" class="note-card group bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amberbrand/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amberbrand-soft text-amberbrand-hover text-xs font-bold">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                <span>Physics</span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">7 Optics Relations</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy group-hover:text-azure transition-colors">
+                            Optics: Reflection, Refraction &amp; Lenses
+                        </h3>
+                        <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                            Clear sign conventions, Snell's Law of Refraction, spherical mirror and thin lens formulas, and quick ray-diagram rules for image formation.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Snell's Law</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Lens Formula</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">Sign Rules + Solved Lens</span>
+                        <button onclick="openNoteModal('optics')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy group-hover:bg-azure text-white text-xs font-bold transition-colors">
+                            <span>Read Note</span>
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Mathematics Card 3 -->
+                <article data-subject="mathematics" data-keywords="set theory principle of inclusion exclusion venn diagrams cardinality formulas discrete math proofs" class="note-card group bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-azure/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-azure-soft text-azure text-xs font-bold">
+                                <i data-lucide="venn-diagram" class="w-3.5 h-3.5"></i>
+                                <span>Mathematics</span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">6 Set Identities</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy group-hover:text-azure transition-colors">
+                            Set Theory &amp; Principle of Inclusion-Exclusion
+                        </h3>
+                        <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                            Visual Venn diagram proofs, De Morgan's Laws, and two-set &amp; three-set cardinality counting formulas for algebra and discrete math.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Venn Diagrams</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">Cardinality Proofs</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">De Morgan's + 3-Set Proof</span>
+                        <button onclick="openNoteModal('sets')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy group-hover:bg-azure text-white text-xs font-bold transition-colors">
+                            <span>Read Note</span>
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="empty-search-state" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-slate-200/80 mt-6">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="search-x" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-navy">No matching study notes found</h3>
+                <p class="text-sm text-slate-500 mt-1">Try searching for "Optics", "Calculus", "Vectors", or reset your filters.</p>
+                <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-azure text-white text-xs font-bold hover:bg-azure-light transition-colors">
+                    Show All Physics &amp; Maths Notes
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ABOUT VECTOR. WAY SECTION ==================== -->
+    <section id="about" class="py-16 sm:py-24 bg-white border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-xs font-bold tracking-widest uppercase text-azure">About VECTOR. WAY</span>
+                <h2 class="mt-2 font-display font-extrabold text-2xl sm:text-4xl text-navy">
+                    Why Focus Only on Physics &amp; Maths?
+                </h2>
+                <p class="mt-3 text-slate-600 text-sm sm:text-base">
+                    A vector is defined by both <strong>magnitude</strong> and <strong>direction</strong>. By dedicating 100% of our notes to Physics and Mathematics, every chapter goes straight to the core intuition behind the formulas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-50 rounded-3xl p-8 border border-slate-200/80">
+                    <div class="w-12 h-12 rounded-2xl bg-amberbrand-soft text-amberbrand-hover flex items-center justify-center mb-5">
+                        <i data-lucide="git-branch" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-navy mb-2.5">
+                        Logical Step-by-Step Derivations
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Never memorize blind equations. Every Physics law and Mathematical theorem is derived line-by-line so you understand where it comes from.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 rounded-3xl p-8 border border-slate-200/80">
+                    <div class="w-12 h-12 rounded-2xl bg-azure-soft text-azure flex items-center justify-center mb-5">
+                        <i data-lucide="ruler" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-navy mb-2.5">
+                        Clean Visual &amp; Geometric Intuition
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        From free-body force vectors and ray diagrams to area-under-curve integrals, visual thinking turns abstract problems into clear pictures.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 rounded-3xl p-8 border border-slate-200/80">
+                    <div class="w-12 h-12 rounded-2xl bg-navy/10 text-navy flex items-center justify-center mb-5">
+                        <i data-lucide="printer" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-navy mb-2.5">
+                        Distraction-Free &amp; Printable Notes
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Open any study note on mobile or desktop and print or save it as a clean PDF revision sheet for quick exam preparation.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CLEAN FOOTER ==================== -->
+    <footer class="bg-navy text-slate-300 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-white p-1.5">
+                        <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="15,28 34,28 48,54 36,64" fill="#0B2545"/>
+                            <polygon points="36,64 50,88 64,62 54,54" fill="#07182E"/>
+                            <polygon points="50,88 76,42 66,42 54,64" fill="#006699"/>
+                            <path d="M32 60 L46 74 L74 44 L82 52 L85 26 L59 29 L67 37 L46 59 L38 51 Z" fill="#0088CC"/>
+                            <polygon points="78,19 94,16 91,32 87,28 89,21 82,23" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-lg text-white tracking-tight">
+                            VECTOR<span class="text-amberbrand">.</span> <span class="text-azure-light">WAY</span>
+                        </div>
+                        <div class="text-xs text-slate-400">VECTOR. WAY — Physics &amp; Mathematics Study Notes</div>
+                    </div>
+                </div>
+
+                <!-- Quick Subject Links -->
+                <div class="flex flex-wrap gap-6 text-sm font-medium">
+                    <a href="#home" class="hover:text-white transition-colors">Home</a>
+                    <a href="#notes-library" onclick="quickFilter('physics')" class="hover:text-amberbrand transition-colors">Physics Notes</a>
+                    <a href="#notes-library" onclick="quickFilter('mathematics')" class="hover:text-azure-light transition-colors">Mathematics Notes</a>
+                    <a href="#about" class="hover:text-white transition-colors">About</a>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <p>&copy; 2026 VECTOR. WAY. All rights reserved.</p>
+                <p>Direction in Every Lesson &bull; Exclusively Physics &amp; Mathematics</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== INTERACTIVE STUDY NOTE READER MODAL ==================== -->
+    <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-dark/75 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="bg-navy px-6 py-5 text-white flex items-start justify-between gap-4 shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="modal-subject-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amberbrand text-navy">Physics</span>
+                        <span class="text-xs text-slate-300 font-medium">VECTOR. WAY Study Note</span>
+                    </div>
+                    <h3 id="modal-title" class="font-display font-bold text-lg sm:text-2xl mt-1.5 leading-snug">Topic Title</h3>
+                </div>
+                <button onclick="closeNoteModal()" aria-label="Close modal" class="no-print p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Scrollable Study Content -->
+            <div class="p-6 sm:p-8 space-y-6 overflow-y-auto">
+                <!-- Concept Overview -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Core Concept Overview</h4>
+                    <p id="modal-overview" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+                </div>
+
+                <!-- Key Formulas & Laws Box -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/90">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-navy mb-3 flex items-center gap-2">
+                        <i data-lucide="function-square" class="w-4 h-4 text-azure"></i>
+                        <span>2. Key Formulas &amp; Rules</span>
+                    </h4>
+                    <ul id="modal-formulas" class="space-y-2.5 text-sm text-slate-800"></ul>
+                </div>
+
+                <!-- Step-by-Step Worked Example -->
+                <div class="bg-azure-soft/50 rounded-2xl p-5 border border-azure/20">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-azure mb-2 flex items-center gap-2">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>3. Step-by-Step Worked Example</span>
+                    </h4>
+                    <p id="modal-problem" class="text-sm font-bold text-navy mb-3"></p>
+                    <div id="modal-steps" class="space-y-2 text-xs sm:text-sm text-slate-700 bg-white/80 p-4 rounded-xl border border-azure/15"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer with Print / Download Action -->
+            <div class="no-print px-6 py-4 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                <span id="print-feedback" class="text-xs text-slate-500 font-medium">Save as PDF or print directly for revision.</span>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button onclick="closeNoteModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors">
+                        Close
+                    </button>
+                    <button onclick="printStudyNote()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-navy hover:bg-azure text-white text-xs font-bold shadow-sm transition-colors">
+                        <i data-lucide="printer" class="w-4 h-4 text-amberbrand"></i>
+                        <span>Download / Print Note</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT INTERACTIVITY ==================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 1. Mobile Navigation Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            iconOpen.classList.toggle('hidden', isHidden);
+            iconClose.classList.toggle('hidden', !isHidden);
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+            });
+        });
+
+        // 2. Subject Filter & Real-Time Topic Search
+        let activeSubject = 'all';
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const noteCards = document.querySelectorAll('.note-card');
+        const searchInput = document.getElementById('topic-search');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const emptyState = document.getElementById('empty-search-state');
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            clearSearchBtn.classList.toggle('hidden', query.length === 0);
+
+            let visibleCount = 0;
+
+            noteCards.forEach(card => {
+                const subject = card.getAttribute('data-subject');
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const titleText = card.querySelector('h3').textContent.toLowerCase();
+                const descText = card.querySelector('p').textContent.toLowerCase();
+
+                const matchesSubject = (activeSubject === 'all' || subject === activeSubject);
+                const matchesSearch = (!query || keywords.includes(query) || titleText.includes(query) || descText.includes(query));
+
+                if (matchesSubject && matchesSearch) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            emptyState.classList.toggle('hidden', visibleCount > 0);
+        }
+
+        function setActiveFilterTab(subject) {
+            activeSubject = subject;
+            filterButtons.forEach(btn => {
+                const btnFilter = btn.getAttribute('data-filter');
+                if (btnFilter === subject) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200/70');
+                    btn.classList.add('bg-navy', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-navy', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200/70');
+                }
+            });
+            applyFilters();
+        }
+
+        // Quick filter from header/hero/footer links
+        function quickFilter(subject) {
+            setActiveFilterTab(subject);
+        }
+
+        function resetFilters() {
+            searchInput.value = '';
+            setActiveFilterTab('all');
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setActiveFilterTab(btn.getAttribute('data-filter'));
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            applyFilters();
+            searchInput.focus();
+        });
+
+        // 3. Complete Physics & Mathematics Study Notes Repository
+        const studyNotesData = {
+            electromagnetism: {
+                subject: "Physics",
+                title: "Electromagnetism & Moving Coil Loudspeakers",
+                overview: "When a current-carrying conductor is placed inside an external magnetic field, it experiences a mechanical force perpendicular to both the magnetic field and the current. A moving coil loudspeaker converts varying electrical audio currents into mechanical diaphragm vibrations using this exact motor principle.",
+                formulas: [
+                    "<strong>Magnetic Force on a Conductor:</strong> F = B · I · L · sin(θ)",
+                    "<strong>Radial Field Condition (θ = 90°):</strong> F<sub>max</sub> = B · I · L (Force is directly proportional to current I)",
+                    "<strong>Fleming's Left-Hand Rule:</strong> Thumb = Motion (Force), Forefinger = Magnetic Field (N → S), Middle Finger = Current (+ → −)",
+                    "<strong>Coil Structure:</strong> Lightweight voice coil suspended in the radial gap of a cylindrical permanent magnet attached to a paper cone."
+                ],
+                problem: "Worked Example: A voice coil of total wire length L = 2.5 m sits in a radial magnetic field of B = 0.40 T. Calculate the peak force acting on the cone when an audio current pulse of I = 1.2 A flows through it.",
+                steps: [
+                    "<strong>Step 1 — Identify Given Values:</strong> B = 0.40 T, I = 1.2 A, L = 2.5 m, and θ = 90° (radial magnetic field).",
+                    "<strong>Step 2 — Apply Force Equation:</strong> F = B · I · L · sin(90°) = 0.40 × 1.2 × 2.5 × 1",
+                    "<strong>Step 3 — Final Result:</strong> F = <strong>1.20 N</strong> (Alternating current reverses direction rapidly, vibrating the cone to produce sound waves)."
+                ]
+            },
+            calculus: {
+                subject: "Mathematics",
+                title: "Calculus: Integration & Power Rule",
+                overview: "Indefinite integration reverses differentiation to recover a family of functions from their rate of change, while definite integration computes the exact signed area under a curve f(x) between two limits a and b.",
+                formulas: [
+                    "<strong>The Power Rule for Integration:</strong> &int; x<sup>n</sup> dx = (x<sup>n+1</sup>) / (n + 1) + C  (for all n &ne; &minus;1)",
+                    "<strong>Linear Function Integral:</strong> &int; x dx = x<sup>2</sup> / 2 + C (Geometrically, the area of a right triangle of base x and height x)",
+                    "<strong>Constant Multiple Rule:</strong> &int; k &middot; f(x) dx = k &int; f(x) dx",
+                    "<strong>Fundamental Theorem of Calculus:</strong> &int;<sub>a</sub><sup>b</sup> f(x) dx = F(b) &minus; F(a)"
+                ],
+                problem: "Worked Example: Find the exact area under the curve y = 3x² + 2x from x = 1 to x = 3.",
+                steps: [
+                    "<strong>Step 1 — Find the Antiderivative F(x):</strong> Apply the power rule term-by-term: &int; (3x² + 2x) dx = 3(x³/3) + 2(x²/2) = x³ + x².",
+                    "<strong>Step 2 — Evaluate at Upper & Lower Limits:</strong> F(3) = (3)³ + (3)² = 27 + 9 = 36;  F(1) = (1)³ + (1)² = 1 + 1 = 2.",
+                    "<strong>Step 3 — Subtract F(3) &minus; F(1):</strong> Area = 36 &minus; 2 = <strong>34 square units</strong>."
+                ]
+            },
+            motion: {
+                subject: "Physics",
+                title: "Laws of Motion & Vector Resolution",
+                overview: "To analyze forces acting at an angle, we resolve any force vector F into two perpendicular components along the x- and y-axes. An object remains in translational equilibrium when the vector sum of all forces equals zero.",
+                formulas: [
+                    "<strong>Horizontal Component:</strong> F<sub>x</sub> = F &middot; cos(&theta;)",
+                    "<strong>Vertical Component:</strong> F<sub>y</sub> = F &middot; sin(&theta;)",
+                    "<strong>Inclined Plane Weight Components:</strong> W<sub>&parallel;</sub> = m &middot; g &middot; sin(&theta;) (down slope),  W<sub>&perp;</sub> = m &middot; g &middot; cos(&theta;) (into slope)",
+                    "<strong>Equilibrium Conditions:</strong> &Sigma;F<sub>x</sub> = 0  and  &Sigma;F<sub>y</sub> = 0"
+                ],
+                problem: "Worked Example: A 10 kg block rests on a frictionless ramp inclined at θ = 30° (take g = 9.8 m/s²). Find the normal force N and the acceleration down the ramp.",
+                steps: [
+                    "<strong>Step 1 — Resolve Gravity Vector:</strong> W<sub>&perp;</sub> = mg cos(30°) = 10 × 9.8 × 0.866 = 84.9 N;  W<sub>&parallel;</sub> = mg sin(30°) = 10 × 9.8 × 0.5 = 49.0 N.",
+                    "<strong>Step 2 — Normal Force:</strong> Since there is no motion perpendicular to the ramp, N = W<sub>&perp;</sub> = <strong>84.9 N</strong>.",
+                    "<strong>Step 3 — Acceleration Down Ramp:</strong> Using F<sub>net</sub> = ma &rArr; a = W<sub>&parallel;</sub> / m = 49.0 / 10 = <strong>4.9 m/s²</strong>."
+                ]
+            },
+            vectors: {
+                subject: "Mathematics",
+                title: "Coordinate Geometry & Translation Vectors",
+                overview: "In the 2D Cartesian plane, a translation vector v = ⟨a, b⟩ shifts every point P(x, y) by a units horizontally and b units vertically without rotating or resizing the figure.",
+                formulas: [
+                    "<strong>Point Translation Rule:</strong> P(x, y) + &lang;a, b&rang; &rarr; P'(x + a, y + b)",
+                    "<strong>Component Form from Two Points:</strong> Vector PQ = &lang;x<sub>2</sub> &minus; x<sub>1</sub>, y<sub>2</sub> &minus; y<sub>1</sub>&rang;",
+                    "<strong>Vector Addition:</strong> u + v = &lang;u<sub>1</sub> + v<sub>1</sub>, u<sub>2</sub> + v<sub>2</sub>&rang;",
+                    "<strong>Magnitude &amp; Direction Angle:</strong> ||v|| = &radic;(a<sup>2</sup> + b<sup>2</sup>),  &theta; = tan<sup>&minus;1</sup>(b / a)"
+                ],
+                problem: "Worked Example: Triangle vertex A(−2, 5) is translated by u = ⟨4, −1⟩ followed by v = ⟨2, −7⟩. Find the final coordinates A'' and the magnitude of the resultant shift.",
+                steps: [
+                    "<strong>Step 1 — Combine Translation Vectors:</strong> Resultant vector R = u + v = ⟨4 + 2, −1 + (−7)⟩ = ⟨6, −8⟩.",
+                    "<strong>Step 2 — Apply to Point A(−2, 5):</strong> A'' = (−2 + 6, 5 − 8) = <strong>(4, −3)</strong>.",
+                    "<strong>Step 3 — Calculate Shift Magnitude:</strong> ||R|| = &radic;(6² + (−8)²) = &radic;(36 + 64) = &radic;100 = <strong>10 units</strong>."
+                ]
+            },
+            optics: {
+                subject: "Physics",
+                title: "Optics: Reflection, Refraction & Lenses",
+                overview: "Light bends when passing between media of different refractive indices (refraction) and converges or diverges through spherical lenses. Consistent Cartesian sign conventions prevent sign errors in numerical problems.",
+                formulas: [
+                    "<strong>Snell's Law of Refraction:</strong> n<sub>1</sub> &middot; sin(&theta;<sub>1</sub>) = n<sub>2</sub> &middot; sin(&theta;<sub>2</sub>)",
+                    "<strong>Thin Lens Formula:</strong> 1 / f = (1 / v) &minus; (1 / u)  (f is + for convex, &minus; for concave)",
+                    "<strong>Linear Magnification:</strong> m = h<sub>i</sub> / h<sub>o</sub> = v / u",
+                    "<strong>Optical Power of a Lens:</strong> P = 1 / f (in meters), measured in Dioptres (D)"
+                ],
+                problem: "Worked Example: An object is placed 30 cm in front of a convex lens of focal length f = +20 cm. Find the image position v and magnification m.",
+                steps: [
+                    "<strong>Step 1 — Apply Sign Convention:</strong> Object distance u = −30 cm, focal length f = +20 cm.",
+                    "<strong>Step 2 — Solve Thin Lens Equation:</strong> 1/v = 1/f + 1/u = (1/20) + (1/−30) = (3 − 2)/60 = 1/60 &rArr; v = <strong>+60 cm</strong> (real image on the opposite side).",
+                    "<strong>Step 3 — Magnification:</strong> m = v / u = 60 / (−30) = <strong>−2</strong> (image is real, inverted, and twice the object's size)."
+                ]
+            },
+            sets: {
+                subject: "Mathematics",
+                title: "Set Theory & Principle of Inclusion-Exclusion",
+                overview: "When counting elements in the union of overlapping sets, simply adding individual set sizes double-counts the intersection. The Principle of Inclusion-Exclusion systematically corrects for overlaps.",
+                formulas: [
+                    "<strong>Two-Set Inclusion-Exclusion:</strong> n(A &cup; B) = n(A) + n(B) &minus; n(A &cap; B)",
+                    "<strong>Three-Set Inclusion-Exclusion:</strong> n(A &cup; B &cup; C) = n(A) + n(B) + n(C) &minus; n(A &cap; B) &minus; n(B &cap; C) &minus; n(A &cap; C) + n(A &cap; B &cap; C)",
+                    "<strong>De Morgan's First Law:</strong> (A &cup; B)' = A' &cap; B'",
+                    "<strong>De Morgan's Second Law:</strong> (A &cap; B)' = A' &cup; B'"
+                ],
+                problem: "Worked Example: In a class of 60 students, 38 study Physics, 32 study Mathematics, and 15 study both subjects. How many students study neither subject?",
+                steps: [
+                    "<strong>Step 1 — Find Union n(P &cup; M):</strong> n(P &cup; M) = 38 + 32 − 15 = 55 students study at least one of the two subjects.",
+                    "<strong>Step 2 — Subtract from Total Universal Set:</strong> n(Neither) = n(U) − n(P &cup; M) = 60 − 55.",
+                    "<strong>Step 3 — Final Answer:</strong> <strong>5 students</strong> study neither Physics nor Mathematics."
+                ]
+            }
+        };
+
+        const noteModal = document.getElementById('note-modal');
+        const modalSubjectBadge = document.getElementById('modal-subject-badge');
+        const modalTitle = document.getElementById('modal-title');
+        const modalOverview = document.getElementById('modal-overview');
+        const modalFormulas = document.getElementById('modal-formulas');
+        const modalProblem = document.getElementById('modal-problem');
+        const modalSteps = document.getElementById('modal-steps');
+        const printFeedback = document.getElementById('print-feedback');
+
+        function openNoteModal(noteKey) {
+            const note = studyNotesData[noteKey];
+            if (!note) return;
+
+            modalSubjectBadge.textContent = note.subject;
+            if (note.subject === 'Physics') {
+                modalSubjectBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amberbrand text-navy';
+            } else {
+                modalSubjectBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-azure text-white';
+            }
+
+            modalTitle.textContent = note.title;
+            modalOverview.textContent = note.overview;
+            modalProblem.textContent = note.problem;
+
+            modalFormulas.innerHTML = note.formulas.map(item => `
+                <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-azure mt-2 shrink-0"></span>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            modalSteps.innerHTML = note.steps.map(step => `
+                <p class="leading-relaxed">${step}</p>
+            `).join('');
+
+            printFeedback.textContent = 'Save as PDF or print directly for revision.';
+            noteModal.classList.remove('hidden');
+            noteModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNoteModal() {
+            noteModal.classList.add('hidden');
+            noteModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function printStudyNote() {
+            printFeedback.textContent = 'Preparing clean print / PDF layout...';
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        noteModal.addEventListener('click', (e) => {
+            if (e.target === noteModal) {
+                closeNoteModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !noteModal.classList.contains('hidden')) {
+                closeNoteModal();
+            }
+        });
+    </script>
+</body>
+</html>
+```
